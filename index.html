@@ -1,0 +1,465 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0f14;--bg2:#13161d;--bg3:#1c1f28;--bg4:#22262f;
+  --border:#2a2e3a;--border2:#363b4a;
+  --text:#dde1ec;--muted:#656b7e;--dim:#3f4455;
+  --blue:#4f8ef7;--green:#34d399;--amber:#fbbf24;--red:#f87171;--cyan:#22d3ee;--purple:#a78bfa;
+  --mono:'JetBrains Mono',monospace;--sans:'DM Sans',sans-serif;
+}
+body{font-family:var(--sans);color:var(--text);background:var(--bg);font-size:13px}
+.shell{display:grid;grid-template-columns:210px 1fr;height:100vh;min-height:600px}
+
+.sb{background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+.sb-logo{padding:14px 14px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.sb-logo span{font-family:var(--mono);font-size:10px;font-weight:600;color:var(--blue)}
+.sb-logo small{font-size:11px;color:var(--muted);}
+.sb-section{padding:10px 14px 4px;font-size:9px;font-weight:600;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase}
+.ep{display:flex;align-items:center;gap:7px;padding:7px 12px;cursor:pointer;border-left:2px solid transparent;transition:all .12s}
+.ep:hover{background:var(--bg3);border-left-color:var(--border2)}
+.ep.sel{background:rgba(79,142,247,.08);border-left-color:var(--blue)}
+.ep-path{font-family:var(--mono);font-size:10px;flex:1;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ep.sel .ep-path{color:var(--text)}
+.badge{font-family:var(--mono);font-size:8px;font-weight:700;padding:2px 5px;border-radius:3px;min-width:34px;text-align:center}
+.bg{background:rgba(34,211,153,.12);color:var(--green)}
+.bp{background:rgba(79,142,247,.12);color:var(--blue)}
+.bd{background:rgba(248,113,113,.12);color:var(--red)}
+.bpu{background:rgba(251,191,36,.12);color:var(--amber)}
+
+.main{display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 18px;display:flex;align-items:center;gap:10px}
+.url-pill{flex:1;display:flex;align-items:center;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:0 12px;height:34px;gap:8px;font-family:var(--mono);font-size:11px}
+.url-method{font-weight:700;min-width:38px}
+.url-path{color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{font-family:var(--sans);font-size:11px;font-weight:500;padding:7px 14px;border-radius:6px;border:none;cursor:pointer;transition:all .12s;display:inline-flex;align-items:center;gap:5px}
+.btn-send{background:var(--blue);color:#fff}
+.btn-send:hover{opacity:.88}
+.btn-send:disabled{opacity:.4;cursor:default}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border2)}
+.btn-ghost:hover{background:var(--bg3);color:var(--text)}
+
+.panels{display:grid;grid-template-columns:1fr 1fr;flex:1;overflow:hidden;gap:0}
+.panel{display:flex;flex-direction:column;border-right:1px solid var(--border);overflow:hidden}
+.panel:last-child{border-right:none}
+.panel-hdr{padding:10px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;background:var(--bg2)}
+.panel-title{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;flex:1}
+.panel-body{flex:1;overflow-y:auto;padding:14px 16px}
+
+.form-group{margin-bottom:12px}
+.form-label{display:block;font-size:10px;font-weight:500;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.form-label small{color:var(--dim);font-weight:400;text-transform:none;margin-left:4px;font-size:9px}
+.form-control{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:5px;padding:7px 10px;font-size:11px;font-family:var(--sans);color:var(--text);outline:none;transition:border .12s}
+.form-control:focus{border-color:var(--blue)}
+.form-control::placeholder{color:var(--dim)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.required{color:var(--red);margin-left:2px}
+.hint{font-family:var(--mono);font-size:9px;color:var(--dim);margin-top:3px}
+
+.res-area{flex:1;overflow-y:auto;padding:14px 16px}
+.res-status{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:6px;background:var(--bg3);border:1px solid var(--border);margin-bottom:12px;font-family:var(--mono);font-size:11px}
+.s2{border-color:rgba(34,211,153,.3);color:var(--green)}
+.s4{border-color:rgba(251,191,36,.3);color:var(--amber)}
+.s5{border-color:rgba(248,113,113,.3);color:var(--red)}
+.s0{border-color:var(--border);color:var(--dim)}
+.res-time{margin-left:auto;color:var(--muted);font-size:9px}
+.json-box{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:12px;font-family:var(--mono);font-size:10px;line-height:1.7;white-space:pre-wrap;word-break:break-all;color:var(--text);min-height:80px}
+.json-key{color:var(--cyan)}
+.json-str{color:var(--green)}
+.json-num{color:var(--amber)}
+.json-bool{color:var(--purple)}
+.json-null{color:var(--muted)}
+.empty-res{text-align:center;padding:32px 0}
+.empty-res i{font-size:24px;color:var(--dim);display:block;margin-bottom:8px}
+.empty-res p{font-size:11px;color:var(--dim)}
+
+.log-bar{background:var(--bg2);border-top:1px solid var(--border);padding:0 16px;height:32px;display:flex;align-items:center;gap:12px;overflow-x:auto;white-space:nowrap}
+.log-entry{font-family:var(--mono);font-size:9px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;padding:0 8px;border-right:1px solid var(--border)}
+.log-entry:last-child{border-right:none}
+.dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.dot-ok{background:var(--green)}
+.dot-err{background:var(--red)}
+.dot-warn{background:var(--amber)}
+.dot-off{background:var(--dim)}
+
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+</style>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+<div class="shell">
+
+<div class="sb">
+  <div class="sb-logo">
+    <span>AC2</span>
+    <small>API Tester</small>
+  </div>
+
+  <div class="sb-section">Projetos</div>
+  <div class="ep sel" onclick="selectEp(this,'GET','/projetos','list-projetos')" data-id="list-projetos">
+    <span class="badge bg">GET</span><span class="ep-path">/projetos</span>
+  </div>
+  <div class="ep" onclick="selectEp(this,'GET','/projetos/{id}','get-projeto')" data-id="get-projeto">
+    <span class="badge bg">GET</span><span class="ep-path">/projetos/{id}</span>
+  </div>
+  <div class="ep" onclick="selectEp(this,'POST','/projetos','post-projeto')" data-id="post-projeto">
+    <span class="badge bp">POST</span><span class="ep-path">/projetos</span>
+  </div>
+  <div class="ep" onclick="selectEp(this,'POST','/projetos/{id}/funcionarios/{id}','vincular')" data-id="vincular">
+    <span class="badge bp">POST</span><span class="ep-path">/projetos/{id}/func/{id}</span>
+  </div>
+
+  <div class="sb-section">Funcionários</div>
+  <div class="ep" onclick="selectEp(this,'GET','/funcionarios','list-func')" data-id="list-func">
+    <span class="badge bg">GET</span><span class="ep-path">/funcionarios</span>
+  </div>
+  <div class="ep" onclick="selectEp(this,'GET','/funcionarios/{id}/projetos','func-projetos')" data-id="func-projetos">
+    <span class="badge bg">GET</span><span class="ep-path">/funcionarios/{id}/projetos</span>
+  </div>
+  <div class="ep" onclick="selectEp(this,'POST','/funcionarios','post-func')" data-id="post-func">
+    <span class="badge bp">POST</span><span class="ep-path">/funcionarios</span>
+  </div>
+
+  <div class="sb-section">Setores</div>
+  <div class="ep" onclick="selectEp(this,'GET','/setores','list-setores')" data-id="list-setores">
+    <span class="badge bg">GET</span><span class="ep-path">/setores</span>
+  </div>
+  <div class="ep" onclick="selectEp(this,'GET','/setores/{id}','get-setor')" data-id="get-setor">
+    <span class="badge bg">GET</span><span class="ep-path">/setores/{id}</span>
+  </div>
+  <div class="ep" onclick="selectEp(this,'POST','/setores','post-setor')" data-id="post-setor">
+    <span class="badge bp">POST</span><span class="ep-path">/setores</span>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="url-pill">
+      <span class="url-method" id="top-method" style="color:var(--green)">GET</span>
+      <span style="color:var(--border2)">|</span>
+      <span style="font-family:var(--mono);font-size:10px;color:var(--muted)">localhost:</span>
+      <input id="port-input" value="8082" style="background:transparent;border:none;outline:none;font-family:var(--mono);font-size:10px;color:var(--cyan);width:40px;color:var(--cyan)" oninput="updateBaseUrl()">
+      <span class="url-path" id="top-path">/projetos</span>
+    </div>
+    <button class="btn btn-send" id="send-btn" onclick="sendRequest()">
+      <i class="ti ti-send" aria-hidden="true"></i> Enviar
+    </button>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <div class="panel-hdr">
+        <i class="ti ti-edit" style="font-size:13px" aria-hidden="true"></i>
+        <span class="panel-title">Parâmetros / Body</span>
+        <span id="content-type-badge" style="font-family:var(--mono);font-size:9px;color:var(--dim)"></span>
+      </div>
+      <div class="panel-body" id="form-area"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hdr">
+        <i class="ti ti-terminal-2" style="font-size:13px" aria-hidden="true"></i>
+        <span class="panel-title">Resposta</span>
+        <span id="res-method-path" style="font-family:var(--mono);font-size:9px;color:var(--dim)"></span>
+      </div>
+      <div class="res-area" id="res-area">
+        <div class="empty-res">
+          <i class="ti ti-bolt" aria-hidden="true"></i>
+          <p>Selecione um endpoint e clique em Enviar</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="log-bar" id="log-bar">
+    <span style="font-size:9px;color:var(--dim);font-family:var(--mono)">LOG</span>
+  </div>
+</div>
+</div>
+
+<script>
+const BASE = () => `http://localhost:${document.getElementById('port-input').value || '8082'}`;
+let current = 'list-projetos';
+let logs = [];
+
+const METHOD_COLOR = { GET:'var(--green)', POST:'var(--blue)', DELETE:'var(--red)', PUT:'var(--amber)' };
+
+const ENDPOINTS = {
+  'list-projetos': {
+    method:'GET', path:'/projetos', label:'Listar todos os projetos',
+    desc:'Retorna lista de ProjetoDTO. Mapeado em ProjetoController#listarTodos()',
+    hasBody:false, params:[],
+    buildReq: () => ({ url: BASE()+'/projetos', method:'GET', body:null })
+  },
+  'get-projeto': {
+    method:'GET', path:'/projetos/{id}', label:'Buscar projeto por ID',
+    desc:'ProjetoController#buscarProjetoPorId(@PathVariable Integer id)',
+    hasBody:false,
+    params:[{id:'p-id',label:'ID do projeto',key:'id',type:'number',ph:'1',required:true,hint:'@PathVariable id'}],
+    buildReq: () => {
+      const id = v('p-id');
+      if(!id) return null;
+      return { url:`${BASE()}/projetos/${id}`, method:'GET', body:null };
+    }
+  },
+  'post-projeto': {
+    method:'POST', path:'/projetos', label:'Cadastrar novo projeto',
+    desc:'ProjetoController#adicionar(@RequestBody ProjetoDTO dto) → 201 Created',
+    hasBody:true,
+    params:[
+      {id:'pj-nome',label:'nome',key:'nome',type:'text',ph:'Nome do projeto',required:true,hint:'String'},
+      {id:'pj-desc',label:'descricao',key:'descricao',type:'text',ph:'Descrição',required:false,hint:'String'},
+      {id:'pj-inicio',label:'dataInicio',key:'dataInicio',type:'date',ph:'',required:true,hint:'LocalDate (yyyy-MM-dd)'},
+      {id:'pj-fim',label:'dataFim',key:'dataFim',type:'date',ph:'',required:false,hint:'LocalDate opcional'},
+    ],
+    buildReq: () => {
+      const body = {};
+      const n = v('pj-nome'); if(!n) return null; body.nome = n;
+      const d = v('pj-desc'); if(d) body.descricao = d;
+      const i = v('pj-inicio'); if(!i) return null; body.dataInicio = i;
+      const f = v('pj-fim'); if(f) body.dataFim = f;
+      return { url:`${BASE()}/projetos`, method:'POST', body };
+    }
+  },
+  'vincular': {
+    method:'POST', path:'/projetos/{idProjeto}/funcionarios/{idFuncionario}', label:'Vincular funcionário a projeto',
+    desc:'ProjetoController#vincularFuncionario(@PathVariable idProjeto, @PathVariable idFuncionario)',
+    hasBody:false,
+    params:[
+      {id:'vc-pid',label:'idProjeto',key:'idProjeto',type:'number',ph:'1',required:true,hint:'@PathVariable'},
+      {id:'vc-fid',label:'idFuncionario',key:'idFuncionario',type:'number',ph:'2',required:true,hint:'@PathVariable'},
+    ],
+    buildReq: () => {
+      const pid = v('vc-pid'), fid = v('vc-fid');
+      if(!pid||!fid) return null;
+      return { url:`${BASE()}/projetos/${pid}/funcionarios/${fid}`, method:'POST', body:null };
+    }
+  },
+  'list-func': {
+    method:'GET', path:'/funcionarios', label:'Listar todos os funcionários',
+    desc:'FuncionarioController#listarTodos() → List<DadosFuncionarioDTO>',
+    hasBody:false, params:[],
+    buildReq: () => ({ url:`${BASE()}/funcionarios`, method:'GET', body:null })
+  },
+  'func-projetos': {
+    method:'GET', path:'/funcionarios/{idFuncionario}/projetos', label:'Projetos de um funcionário',
+    desc:'FuncionarioController#buscarProjetos(@PathVariable Integer idFuncionario)',
+    hasBody:false,
+    params:[{id:'fp-id',label:'idFuncionario',key:'idFuncionario',type:'number',ph:'1',required:true,hint:'@PathVariable'}],
+    buildReq: () => {
+      const id = v('fp-id'); if(!id) return null;
+      return { url:`${BASE()}/funcionarios/${id}/projetos`, method:'GET', body:null };
+    }
+  },
+  'post-func': {
+    method:'POST', path:'/funcionarios', label:'Cadastrar funcionário',
+    desc:'FuncionarioController#adicionar(@RequestBody FuncionarioDTO dto) → 201 Created',
+    hasBody:true,
+    params:[
+      {id:'fn-nome',label:'nome',key:'nome',type:'text',ph:'Nome completo',required:true,hint:'String'},
+      {id:'fn-cargo',label:'cargo',key:'cargo',type:'text',ph:'Ex: Analista',required:false,hint:'String'},
+      {id:'fn-setor',label:'idSetor',key:'idSetor',type:'number',ph:'1',required:false,hint:'FK → Setor'},
+    ],
+    buildReq: () => {
+      const body = {};
+      const n = v('fn-nome'); if(!n) return null; body.nome = n;
+      const c = v('fn-cargo'); if(c) body.cargo = c;
+      const s = v('fn-setor'); if(s) body.idSetor = parseInt(s);
+      return { url:`${BASE()}/funcionarios`, method:'POST', body };
+    }
+  },
+  'list-setores': {
+    method:'GET', path:'/setores', label:'Listar setores com funcionários',
+    desc:'SetorController#listarTodos() → List<DadosSetorDTO> (inclui funcionários)',
+    hasBody:false, params:[],
+    buildReq: () => ({ url:`${BASE()}/setores`, method:'GET', body:null })
+  },
+  'get-setor': {
+    method:'GET', path:'/setores/{idSetor}', label:'Buscar setor por ID',
+    desc:'SetorController#buscarSetorPorId(@PathVariable Integer idSetor)',
+    hasBody:false,
+    params:[{id:'s-id',label:'idSetor',key:'idSetor',type:'number',ph:'1',required:true,hint:'@PathVariable'}],
+    buildReq: () => {
+      const id = v('s-id'); if(!id) return null;
+      return { url:`${BASE()}/setores/${id}`, method:'GET', body:null };
+    }
+  },
+  'post-setor': {
+    method:'POST', path:'/setores', label:'Cadastrar setor',
+    desc:'SetorController#adicionar(@RequestBody SetorDTO dto) → 201 Created',
+    hasBody:true,
+    params:[
+      {id:'st-nome',label:'nome',key:'nome',type:'text',ph:'Nome do setor',required:true,hint:'String'},
+      {id:'st-desc',label:'descricao',key:'descricao',type:'text',ph:'Descrição do setor',required:false,hint:'String'},
+    ],
+    buildReq: () => {
+      const body = {};
+      const n = v('st-nome'); if(!n) return null; body.nome = n;
+      const d = v('st-desc'); if(d) body.descricao = d;
+      return { url:`${BASE()}/setores`, method:'POST', body };
+    }
+  }
+};
+
+function v(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+function updateBaseUrl() {}
+
+function selectEp(el, method, path, id) {
+  document.querySelectorAll('.ep').forEach(e => e.classList.remove('sel'));
+  el.classList.add('sel');
+  current = id;
+  document.getElementById('top-method').textContent = method;
+  document.getElementById('top-method').style.color = METHOD_COLOR[method] || 'var(--text)';
+  document.getElementById('top-path').textContent = path;
+  renderForm(id);
+  document.getElementById('res-area').innerHTML = `<div class="empty-res"><i class="ti ti-bolt" aria-hidden="true"></i><p>Clique em Enviar para chamar o endpoint</p></div>`;
+  document.getElementById('res-method-path').textContent = '';
+}
+
+function renderForm(id) {
+  const ep = ENDPOINTS[id];
+  const area = document.getElementById('form-area');
+  const ctBadge = document.getElementById('content-type-badge');
+  if(!ep) { area.innerHTML=''; return; }
+
+  ctBadge.textContent = ep.hasBody ? 'application/json' : 'sem body';
+
+  let html = `<div style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:10px 12px;margin-bottom:14px">
+    <div style="font-size:11px;font-weight:600;color:var(--text);margin-bottom:2px">${ep.label}</div>
+    <div style="font-family:var(--mono);font-size:9px;color:var(--muted)">${ep.desc}</div>
+  </div>`;
+
+  if(ep.params.length === 0) {
+    html += `<div style="text-align:center;padding:24px 0;font-size:11px;color:var(--dim)"><i class="ti ti-check" style="display:block;font-size:20px;margin-bottom:6px" aria-hidden="true"></i>Nenhum parâmetro necessário</div>`;
+  } else {
+    if(ep.hasBody) html += `<div style="font-size:9px;color:var(--dim);font-family:var(--mono);margin-bottom:10px;padding:5px 8px;background:var(--bg3);border-radius:4px;border-left:2px solid var(--blue)">Request Body → JSON</div>`;
+    else html += `<div style="font-size:9px;color:var(--dim);font-family:var(--mono);margin-bottom:10px;padding:5px 8px;background:var(--bg3);border-radius:4px;border-left:2px solid var(--green)">Path Variables</div>`;
+
+    ep.params.forEach(p => {
+      html += `<div class="form-group">
+        <label class="form-label">${p.key}${p.required?'<span class="required">*</span>':''} <small>${p.hint}</small></label>
+        <input class="form-control" id="${p.id}" type="${p.type}" placeholder="${p.ph}" oninput="updateLivePreview()">
+      </div>`;
+    });
+  }
+
+  if(ep.hasBody) {
+    html += `<div style="margin-top:12px"><div style="font-size:9px;color:var(--dim);font-family:var(--mono);margin-bottom:6px">Preview JSON</div>
+    <div class="json-box" id="live-preview" style="color:var(--dim);font-size:10px">{}</div></div>`;
+  }
+
+  area.innerHTML = html;
+  if(ep.hasBody) updateLivePreview();
+}
+
+function updateLivePreview() {
+  const ep = ENDPOINTS[current];
+  if(!ep || !ep.hasBody) return;
+  const box = document.getElementById('live-preview');
+  if(!box) return;
+  const body = {};
+  ep.params.forEach(p => { const val = v(p.id); if(val) body[p.key] = p.type==='number' ? Number(val) : val; });
+  box.innerHTML = syntaxHL(JSON.stringify(body, null, 2));
+}
+
+function syntaxHL(json) {
+  return json
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"([^"]+)":/g,'<span class="json-key">"$1"</span>:')
+    .replace(/: "([^"]*)"/g,': <span class="json-str">"$1"</span>')
+    .replace(/: (\d+\.?\d*)/g,': <span class="json-num">$1</span>')
+    .replace(/: (true|false)/g,': <span class="json-bool">$1</span>')
+    .replace(/: (null)/g,': <span class="json-null">null</span>');
+}
+
+async function sendRequest() {
+  const ep = ENDPOINTS[current];
+  if(!ep) return;
+  const req = ep.buildReq();
+
+  if(!req) {
+    showRes(null, null, 0, ep.method, ep.path, 'Preencha os campos obrigatórios (*)');
+    return;
+  }
+
+  const btn = document.getElementById('send-btn');
+  btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader" aria-hidden="true"></i> ...';
+  document.getElementById('res-method-path').textContent = `${req.method} ${ep.path}`;
+
+  const t0 = Date.now();
+  try {
+    const opts = { method: req.method, headers:{} };
+    if(req.body) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(req.body); }
+    const res = await fetch(req.url, opts);
+    const ms = Date.now() - t0;
+    let data = null;
+    const ct = res.headers.get('content-type') || '';
+    if(ct.includes('json')) { try { data = await res.json(); } catch(e) { data = null; } }
+    showRes(res.status, data, ms, req.method, ep.path, null);
+    addLog(res.status, req.method, ep.path, ms);
+  } catch(e) {
+    const ms = Date.now() - t0;
+    showRes(0, null, ms, req.method, ep.path, 'Conexão recusada — verifique se a API está rodando na porta ' + (document.getElementById('port-input').value||'8082'));
+    addLog(0, req.method, ep.path, ms);
+  } finally {
+    btn.disabled = false; btn.innerHTML = '<i class="ti ti-send" aria-hidden="true"></i> Enviar';
+  }
+}
+
+function showRes(status, data, ms, method, path, errMsg) {
+  const area = document.getElementById('res-area');
+  let html = '';
+
+  if(errMsg && !status) {
+    html = `<div class="res-status s0"><i class="ti ti-alert-circle" style="font-size:13px" aria-hidden="true"></i>${errMsg}</div>`;
+    area.innerHTML = html; return;
+  }
+
+  const cls = status===0?'s0':status<300?'s2':status<500?'s4':'s5';
+  const icon = status===0?'ti-wifi-off':status<300?'ti-circle-check':status<500?'ti-alert-triangle':'ti-bug';
+  const label = status===0?'OFFLINE':`${status} ${statusText(status)}`;
+
+  html += `<div class="res-status ${cls}"><i class="ti ${icon}" style="font-size:13px" aria-hidden="true"></i><span style="font-weight:600">${label}</span>
+    <span style="color:var(--dim)">${method} ${path}</span>
+    <span class="res-time">${ms}ms</span>
+  </div>`;
+
+  if(errMsg) html += `<div style="font-size:11px;color:var(--amber);padding:4px 0 12px;font-family:var(--mono)">${errMsg}</div>`;
+
+  if(data !== null) {
+    html += `<div style="font-size:9px;color:var(--dim);font-family:var(--mono);margin-bottom:6px">Response Body</div>`;
+    html += `<div class="json-box">${syntaxHL(JSON.stringify(data, null, 2))}</div>`;
+    if(Array.isArray(data)) {
+      html += `<div style="font-family:var(--mono);font-size:9px;color:var(--dim);margin-top:8px">${data.length} item${data.length!==1?'s':''} retornado${data.length!==1?'s':''}</div>`;
+    }
+  } else if(status === 201) {
+    html += `<div style="font-family:var(--mono);font-size:10px;color:var(--green);padding:12px 0">201 Created — recurso criado com sucesso (sem body)</div>`;
+  } else if(status === 200 && data===null) {
+    html += `<div style="font-family:var(--mono);font-size:10px;color:var(--muted);padding:12px 0">200 OK — resposta sem body</div>`;
+  } else if(status===0) {
+    html += `<div style="font-family:var(--mono);font-size:9px;color:var(--dim);margin-top:8px">Dica: adicione @CrossOrigin no controller ou configure CorsMapping global no Spring</div>`;
+  }
+
+  area.innerHTML = html;
+}
+
+function statusText(s) {
+  return {200:'OK',201:'Created',204:'No Content',400:'Bad Request',401:'Unauthorized',403:'Forbidden',404:'Not Found',409:'Conflict',422:'Unprocessable Entity',500:'Internal Server Error'}[s]||'';
+}
+
+function addLog(status, method, path, ms) {
+  const ts = new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const cls = status===0?'dot-off':status<300?'dot-ok':status<500?'dot-warn':'dot-err';
+  logs.unshift({ ts, method, path, status: status||'ERR', ms, cls });
+  if(logs.length > 8) logs.pop();
+  const bar = document.getElementById('log-bar');
+  bar.innerHTML = `<span style="font-size:9px;color:var(--dim);font-family:var(--mono);flex-shrink:0">LOG</span>`
+    + logs.map(l => `<span class="log-entry"><span class="dot ${l.cls}"></span>${l.ts} ${l.method} ${l.path} <span style="color:${l.status<300&&l.status!=='ERR'?'var(--green)':l.status<500&&l.status!=='ERR'?'var(--amber)':'var(--red)'}">${l.status}</span> <span style="color:var(--dim)">${l.ms}ms</span></span>`).join('');
+}
+
+renderForm('list-projetos');
+</script>

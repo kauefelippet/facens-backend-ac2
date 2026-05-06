@@ -1,0 +1,24 @@
+package com.facens.ac2.atividade3.repositories;
+
+import com.facens.ac2.atividade3.entities.Projeto;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface ProjetoRepository extends JpaRepository<Projeto, Integer> {
+
+    @Query("SELECT DISTINCT p FROM Projeto p LEFT JOIN FETCH p.funcionarios WHERE p.id = :id")
+    Optional<Projeto> findByIdComFuncionarios(@Param("id") Integer id);
+
+    @Query("SELECT p FROM Projeto p WHERE p.dataInicio BETWEEN :dataInicio AND :dataFim")
+    List<Projeto> findByDataInicioBetween(
+            @Param("dataInicio") LocalDate dataInicio,
+            @Param("dataFim") LocalDate dataFim
+    );
+}
